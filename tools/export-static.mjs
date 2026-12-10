@@ -44,6 +44,8 @@ function rewrite(html) {
     .replaceAll(asset("photobooth/index.php"), boothUrl)
     .replaceAll(asset("css/style.css"), "css/style.css")
     .replaceAll(asset("js/main.js"), "js/main.js")
+    .replaceAll(asset("favicon.svg"), "favicon.svg")
+    .replaceAll(asset("favicon.ico"), "favicon.ico")
     .replaceAll(asset("index.php"), "index.html")
     .replaceAll(asset("services.php"), "services.html")
     .replaceAll(asset("customize.php"), "customize.html")
@@ -82,6 +84,8 @@ await mkdir(join(out, "css"), { recursive: true });
 await mkdir(join(out, "js"), { recursive: true });
 await copyFile("public/css/style.css", join(out, "css/style.css"));
 await copyFile("public/js/main.js", join(out, "js/main.js"));
+await copyFile("public/favicon.svg", join(out, "favicon.svg"));
+await copyFile("public/favicon.ico", join(out, "favicon.ico"));
 
 if (failures.length) {
   console.error(`\nThese pages could not be fetched, so is the app running on ${base}?\n  ${failures.join("\n  ")}`);

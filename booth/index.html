@@ -13,8 +13,15 @@
         rel="stylesheet">
     <link rel="stylesheet" href="/src/styles/base.css" />
     <link rel="stylesheet" href="/src/styles/booth.css" />
-    <link rel="icon" href="favicon.ico?v=2" sizes="32x32" />
-    <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml" />
+    <!--
+      The same mark as the marketing site, kept as a copy in public/ rather than
+      linked across to it: the booth is its own deployment, so a path that walks
+      out of this folder does not exist once this page is the root of its own
+      host. Vite copies public/ to the root of the build, so both files land
+      beside index.html and the paths below stay absolute.
+    -->
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
 </head>
 
 <body>
