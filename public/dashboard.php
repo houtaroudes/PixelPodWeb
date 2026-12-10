@@ -28,7 +28,7 @@ $done     = count(array_filter($bookings, fn($b)=>$b['status']==='completed'));
 <div class="page-hero">
   <div class="page-hero-content">
     <div class="section-tag" style="margin-bottom:12px">My Account</div>
-    <h1>Hello, <?= htmlspecialchars($user['first_name']) ?>! 👋</h1>
+    <h1>Hello, <?= htmlspecialchars($user['first_name']) ?>!</h1>
     <p>@<?= htmlspecialchars($user['username']) ?> &nbsp;·&nbsp; Manage your bookings and profile here</p>
   </div>
 </div>
@@ -37,10 +37,10 @@ $done     = count(array_filter($bookings, fn($b)=>$b['status']==='completed'));
   <!-- Stats -->
   <div class="dash-cards">
     <?php
-    $stats = [['Total',$total,'#6b0f0f','📋'],['Pending',$pending,'#f59e0b','⏳'],['Confirmed',$approved,'#22c55e','✅'],['Completed',$done,'#3b82f6','🎉']];
+    $stats = [['Total',$total,'#6b0f0f','clipboard-list'],['Pending',$pending,'#f59e0b','hourglass'],['Confirmed',$approved,'#22c55e','circle-check'],['Completed',$done,'#3b82f6','confetti']];
     foreach ($stats as [$lbl,$val,$col,$ico]): ?>
     <div class="dash-card">
-      <div style="font-size:1.8rem;margin-bottom:6px"><?= $ico ?></div>
+      <div style="font-size:1.8rem;margin-bottom:6px"><?= icon($ico) ?></div>
       <div style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:<?= $col ?>"><?= $val ?></div>
       <div style="font-size:.82rem;color:var(--text-light);font-weight:500;margin-top:4px"><?= $lbl ?></div>
     </div>
@@ -50,7 +50,7 @@ $done     = count(array_filter($bookings, fn($b)=>$b['status']==='completed'));
   <h2 style="font-family:var(--font-display);font-size:1.8rem;color:var(--maroon-deep);margin-bottom:20px">Booking History</h2>
   <?php if (empty($bookings)): ?>
   <div style="text-align:center;padding:60px;background:#fff;border-radius:16px;box-shadow:var(--shadow-sm)">
-    <div style="font-size:3rem;margin-bottom:16px">📷</div>
+    <div style="font-size:3rem;margin-bottom:16px"><?= icon('camera') ?></div>
     <h3 style="font-family:var(--font-display);color:var(--maroon-deep);margin-bottom:8px">No bookings yet</h3>
     <p style="color:var(--text-mid);margin-bottom:24px">Ready to create a memorable event?</p>
     <a href="<?= SITE_URL ?>/public/booking.php" class="btn-primary">Book Now →</a>

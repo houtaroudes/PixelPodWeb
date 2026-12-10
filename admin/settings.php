@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
                 $pdo->prepare("INSERT INTO users (username,first_name,last_name,email,password,phone,role) VALUES (?,?,?,?,?,?,?)")
                     ->execute([$username, $first_name, $last_name, $email, $hash, $phone, $role]);
-                $msg = "✓ Account <strong>@$username</strong> created successfully as $role.";
+                $msg = "Account <strong>@$username</strong> created successfully as $role.";
             }
         }
     }
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($uid > 0 && strlen($newpass) >= 6) {
             $hash = password_hash($newpass, PASSWORD_BCRYPT, ['cost' => 12]);
             $pdo->prepare("UPDATE users SET password=? WHERE id=?")->execute([$hash, $uid]);
-            $msg = '✓ Password updated successfully.';
+            $msg = 'Password updated successfully.';
         } else {
             $err = 'Password must be at least 6 characters.';
         }
@@ -63,18 +63,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $err = 'You cannot delete your own account.';
         } elseif ($uid > 0) {
             $pdo->prepare("DELETE FROM users WHERE id=?")->execute([$uid]);
-            $msg = '✓ Account deleted.';
+            $msg = 'Account deleted.';
         }
     }
 
-    // TOGGLE role admin ↔ customer
+    // TOGGLE role between admin and customer
     if ($action === 'toggle_role') {
         $uid = intval($_POST['user_id'] ?? 0);
         if ($uid === (int)$_SESSION['user_id']) {
             $err = 'You cannot change your own role.';
         } elseif ($uid > 0) {
             $pdo->prepare("UPDATE users SET role=IF(role='admin','customer','admin') WHERE id=?")->execute([$uid]);
-            $msg = '✓ Role updated.';
+            $msg = 'Role updated.';
         }
     }
 }
@@ -97,7 +97,7 @@ $customers = $pdo->query("SELECT * FROM users WHERE role='customer' ORDER BY cre
 
 <!-- Admin/Staff Accounts -->
 <div class="admin-form-card" style="margin-bottom:28px">
-    <div class="admin-form-title">👤 Admin / Staff Accounts (<?= count($admins) ?>)</div>
+    <div class="admin-form-title"><?= icon('user') ?> Admin / Staff Accounts (<?= count($admins) ?>)</div>
     <table class="admin-table">
         <thead>
             <tr>
@@ -126,14 +126,14 @@ $customers = $pdo->query("SELECT * FROM users WHERE role='customer' ORDER BY cre
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
                         <!-- Reset password -->
                         <button class="action-btn edit" title="Reset Password"
-                            onclick="openResetModal(<?= $u['id'] ?>, '<?= htmlspecialchars($u['username']) ?>')">&#128273;</button>
+                            onclick="openResetModal(<?= $u['id'] ?>, '<?= htmlspecialchars($u['username']) ?>')"><?= icon('key') ?></button>
                         <?php if ($u['id'] != $_SESSION['user_id']): ?>
                         <!-- Toggle role -->
                         <form method="POST" style="display:inline">
                         <?= csrfField('admin_form') ?>
                             <input type="hidden" name="action"  value="toggle_role">
                             <input type="hidden" name="user_id" value="<?= $u['id'] ?>">
-                            <button type="submit" class="action-btn view" title="Make Customer" onclick="return confirm('Change this account to Customer?')">&#128100;</button>
+                            <button type="submit" class="action-btn view" title="Make Customer" onclick="return confirm('Change this account to Customer?')"><?= icon('user') ?></button>
                         </form>
                         <!-- Delete -->
                         <form method="POST" style="display:inline" id="del-u-<?= $u['id'] ?>">
@@ -141,7 +141,7 @@ $customers = $pdo->query("SELECT * FROM users WHERE role='customer' ORDER BY cre
                             <input type="hidden" name="action"  value="delete_user">
                             <input type="hidden" name="user_id" value="<?= $u['id'] ?>">
                             <button type="button" class="action-btn delete" title="Delete"
-                                onclick="confirmDelete('del-u-<?= $u['id'] ?>')">&#128465;</button>
+                                onclick="confirmDelete('del-u-<?= $u['id'] ?>')"><?= icon('trash') ?></button>
                         </form>
                         <?php endif; ?>
                     </div>
@@ -155,7 +155,7 @@ $customers = $pdo->query("SELECT * FROM users WHERE role='customer' ORDER BY cre
 <!-- Customer Accounts -->
 <div class="admin-form-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)">
-        <div class="admin-form-title" style="margin:0;padding:0;border:none">&#128101; Customer Accounts (<?= count($customers) ?>)</div>
+        <div class="admin-form-title" style="margin:0;padding:0;border:none"><?= icon('users') ?> Customer Accounts (<?= count($customers) ?>)</div>
         <input type="text" id="tableSearch" class="filter-input" placeholder="Search customers…" style="max-width:260px">
     </div>
     <table class="admin-table">
@@ -180,20 +180,20 @@ $customers = $pdo->query("SELECT * FROM users WHERE role='customer' ORDER BY cre
                 <td>
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
                         <button class="action-btn edit" title="Reset Password"
-                            onclick="openResetModal(<?= $u['id'] ?>, '<?= htmlspecialchars($u['username']) ?>')">&#128273;</button>
+                            onclick="openResetModal(<?= $u['id'] ?>, '<?= htmlspecialchars($u['username']) ?>')"><?= icon('key') ?></button>
                         <!-- Make admin -->
                         <form method="POST" style="display:inline">
                         <?= csrfField('admin_form') ?>
                             <input type="hidden" name="action"  value="toggle_role">
                             <input type="hidden" name="user_id" value="<?= $u['id'] ?>">
-                            <button type="submit" class="action-btn approve" title="Make Admin" onclick="return confirm('Promote this account to Admin?')">&#9733;</button>
+                            <button type="submit" class="action-btn approve" title="Make Admin" onclick="return confirm('Promote this account to Admin?')"><?= icon('star') ?></button>
                         </form>
                         <form method="POST" style="display:inline" id="del-u-<?= $u['id'] ?>">
                         <?= csrfField('admin_form') ?>
                             <input type="hidden" name="action"  value="delete_user">
                             <input type="hidden" name="user_id" value="<?= $u['id'] ?>">
                             <button type="button" class="action-btn delete" title="Delete"
-                                onclick="confirmDelete('del-u-<?= $u['id'] ?>')">&#128465;</button>
+                                onclick="confirmDelete('del-u-<?= $u['id'] ?>')"><?= icon('trash') ?></button>
                         </form>
                     </div>
                 </td>
@@ -211,7 +211,7 @@ $customers = $pdo->query("SELECT * FROM users WHERE role='customer' ORDER BY cre
     <div class="modal-box" style="max-width:540px;max-height:90vh;overflow-y:auto">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;position:sticky;top:0;background:var(--card);padding-bottom:14px;border-bottom:1px solid var(--border)">
             <div class="modal-title">+ Create New Account</div>
-            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem">✕</button>
+            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem"><?= icon('x') ?></button>
         </div>
         <form method="POST">
         <?= csrfField('admin_form') ?>
@@ -219,8 +219,8 @@ $customers = $pdo->query("SELECT * FROM users WHERE role='customer' ORDER BY cre
             <div class="form-group">
                 <label>Role *</label>
                 <select name="role" style="width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:.9rem;background:var(--panel);font-family:var(--font-body)">
-                    <option value="customer">&#128100; Customer</option>
-                    <option value="admin">&#9733; Admin / Staff</option>
+                    <option value="customer">Customer</option>
+                    <option value="admin">Admin / Staff</option>
                 </select>
             </div>
             <div class="form-group">
@@ -229,7 +229,7 @@ $customers = $pdo->query("SELECT * FROM users WHERE role='customer' ORDER BY cre
                        placeholder="e.g. staff_anna or juan_dc"
                        pattern="[a-zA-Z0-9_]{3,30}"
                        title="3-30 chars. Letters, numbers, underscores only.">
-                <small style="color:var(--text-light);font-size:.75rem">3 to 30 characters. Letters, numbers, underscores only.</small>
+                <small style="color:var(--text-light);font-size:.75rem">3 to 30 characters. Letters, numbers and underscores only.</small>
             </div>
             <div class="form-grid-2">
                 <div class="form-group">
@@ -265,8 +265,8 @@ $customers = $pdo->query("SELECT * FROM users WHERE role='customer' ORDER BY cre
 <div class="modal-overlay" id="resetModal">
     <div class="modal-box" style="max-width:400px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
-            <div class="modal-title">&#128273; Reset Password</div>
-            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem">✕</button>
+            <div class="modal-title"><?= icon('key') ?> Reset Password</div>
+            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem"><?= icon('x') ?></button>
         </div>
         <div id="resetLabel" style="font-size:.88rem;color:var(--text-mid);margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)"></div>
         <form method="POST">

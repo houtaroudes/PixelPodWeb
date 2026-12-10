@@ -3,7 +3,7 @@ $pageTitle = 'Our Services';
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/image_helper.php';
 $services = getDB()->query("SELECT * FROM services WHERE is_active=1 ORDER BY price ASC")->fetchAll();
-$icons = ['📷','🌟','🚶','🌀','🪞','📦'];
+/* The glyph for each package comes from packageGlyph() in includes/icons.php. */
 $grads = ['135deg,#6b0f0f,#8b1a1a','135deg,#c9a84c,#e8c97a','135deg,#4a0808,#6b0f0f','135deg,#8b1a1a,#c94f4f','135deg,#c9a84c,#4a0808','135deg,#6b0f0f,#c9a84c'];
 ?>
 <div class="page-hero">
@@ -26,11 +26,11 @@ $grads = ['135deg,#6b0f0f,#8b1a1a','135deg,#c9a84c,#e8c97a','135deg,#4a0808,#6b0
                  style="width:100%;height:100%;object-fit:cover"
                  onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
             <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:3.5rem">
-              <?= $icons[$i%count($icons)] ?>
+              <?= icon(packageGlyph($s['name'])) ?>
             </div>
           <?php else: ?>
             <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3.5rem">
-              <?= $icons[$i%count($icons)] ?>
+              <?= icon(packageGlyph($s['name'])) ?>
             </div>
           <?php endif; ?>
         </div>
@@ -38,11 +38,11 @@ $grads = ['135deg,#6b0f0f,#8b1a1a','135deg,#c9a84c,#e8c97a','135deg,#4a0808,#6b0
           <h3 class="service-card-name"><?= htmlspecialchars($s['name']) ?></h3>
           <p class="service-card-desc"><?= htmlspecialchars($s['description']) ?></p>
           <div style="margin-bottom:16px">
-            <?php if($s['max_guests']): ?><span style="font-size:.82rem;color:var(--text-mid)">👥 Up to <?= $s['max_guests'] ?> guests</span><?php endif; ?>
+            <?php if($s['max_guests']): ?><span style="font-size:.82rem;color:var(--text-mid)"><?= icon('users') ?> Up to <?= $s['max_guests'] ?> guests</span><?php endif; ?>
           </div>
           <div class="service-card-meta">
             <div class="service-price">₱<?= number_format($s['price'],0) ?><span>/event</span></div>
-            <span class="service-duration">⏱ <?= $s['duration_hours'] ?>hrs</span>
+            <span class="service-duration"><?= icon('clock') ?> <?= $s['duration_hours'] ?>hrs</span>
           </div>
           <a href="<?= SITE_URL ?>/public/booking.php?service_id=<?= $s['id'] ?>" class="btn-primary" style="width:100%;justify-content:center;margin-top:16px">Book This Package →</a>
         </div>

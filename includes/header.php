@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/icons.php';
 sendSecurityHeaders();
 hardenSession();
 if (session_status() === PHP_SESSION_NONE) session_start();
@@ -20,6 +21,7 @@ $base      = basename($_SERVER['PHP_SELF']);
 <link rel="stylesheet" href="<?= SITE_URL ?>/public/css/style.css">
 <link rel="icon" href="<?= SITE_URL ?>/public/favicon.ico?v=2" sizes="32x32">
 <link rel="icon" href="<?= SITE_URL ?>/public/favicon.svg?v=2" type="image/svg+xml">
+<meta name="theme-color" content="#6b0f0f">
 <?= $extraHead ?? '' ?>
 </head>
 <body>

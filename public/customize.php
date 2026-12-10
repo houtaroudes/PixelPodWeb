@@ -170,13 +170,13 @@ $categories = $pdo->query("SELECT DISTINCT category FROM designs WHERE is_active
     }
 
     .custom-card.selected::after {
-        content: '✓';
+        content: '';
         position: absolute;
         top: 10px;
         right: 10px;
         width: 28px;
         height: 28px;
-        background: var(--maroon);
+        background: var(--maroon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l9 -9'/%3E%3C/svg%3E") center / 13px 13px no-repeat;
         color: #fff;
         border-radius: 50%;
         display: flex;
@@ -273,13 +273,13 @@ $categories = $pdo->query("SELECT DISTINCT category FROM designs WHERE is_active
     }
 
     .size-card.selected::after {
-        content: '✓';
+        content: '';
         position: absolute;
         top: 10px;
         right: 10px;
         width: 24px;
         height: 24px;
-        background: var(--maroon);
+        background: var(--maroon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l9 -9'/%3E%3C/svg%3E") center / 11px 11px no-repeat;
         color: #fff;
         border-radius: 50%;
         display: flex;
@@ -390,7 +390,7 @@ $categories = $pdo->query("SELECT DISTINCT category FROM designs WHERE is_active
     <div style="position:relative;max-width:700px;margin:0 auto;padding:0 24px">
         <div class="section-tag-sm">Customize Your Experience</div>
         <h1>Make It <em>Yours</em></h1>
-        <p>Browse our layouts, filters, and designs, then book your perfect PixelPod experience!</p>
+        <p>Browse our layouts, filters and designs, then book your perfect PixelPod experience!</p>
         <a href="/public/booking.php" class="btn-primary" style="font-size:1rem;padding:14px 36px">
             Book Now →
         </a>
@@ -404,7 +404,7 @@ $categories = $pdo->query("SELECT DISTINCT category FROM designs WHERE is_active
         <div class="section-header">
             <div class="section-tag-sm">Step 1</div>
             <h2>Choose Your <em>Photo Size</em></h2>
-            <p>Pick one or more print sizes, mix and match! Add-on prices apply.</p>
+            <p>Pick one or more print sizes, mix and match. Add-on prices apply.</p>
         </div>
         <div class="size-grid" id="sizeGrid">
             <?php foreach ($sizes as $s): ?>
@@ -412,22 +412,22 @@ $categories = $pdo->query("SELECT DISTINCT category FROM designs WHERE is_active
                     onclick="toggleSize(this)">
                     <div class="size-icon">
                         <?php
-                        $icons = ['2x6' => '🎞️', '4x6' => '&#128444;', '5x7' => '&#128247;', 'Wallet' => '&#128179;', 'Digital' => '&#128241;'];
-                        $icon  = '&#128248;';
-                        foreach ($icons as $k => $v) {
+                        $glyphs = ['2x6' => 'layout-rows', '4x6' => 'photo', '5x7' => 'camera', 'Wallet' => 'wallet', 'Digital' => 'device-mobile'];
+                        $glyph  = 'camera';
+                        foreach ($glyphs as $k => $v) {
                             if (stripos($s['name'], $k) !== false) {
-                                $icon = $v;
+                                $glyph = $v;
                                 break;
                             }
                         }
-                        echo $icon;
+                        echo icon($glyph, 'pp-icon-lg');
                         ?>
                     </div>
                     <div>
                         <div class="size-name"><?= htmlspecialchars($s['name']) ?></div>
                         <div class="size-dim"><?= htmlspecialchars($s['dimensions']) ?></div>
                         <div class="size-price">
-                            <?= $s['addon_price'] > 0 ? '+₱' . number_format($s['addon_price'], 0) : '&#9989; Included' ?>
+                            <?= $s['addon_price'] > 0 ? '+₱' . number_format($s['addon_price'], 0) : icon('check') . ' Included' ?>
                         </div>
                         <div class="size-dim" style="margin-top:4px"><?= htmlspecialchars($s['description']) ?></div>
                     </div>
@@ -488,9 +488,9 @@ $categories = $pdo->query("SELECT DISTINCT category FROM designs WHERE is_active
                                 <img class="card-img" src="<?= htmlspecialchars($d['sample_image']) ?>"
                                     alt="<?= htmlspecialchars($d['name']) ?>"
                                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-                                <div class="card-img-placeholder" style="display:none">&#127912;</div>
+                                <div class="card-img-placeholder" style="display:none"><?= icon('pencil') ?></div>
                             <?php else: ?>
-                                <div class="card-img-placeholder">&#127912;</div>
+                                <div class="card-img-placeholder"><?= icon('pencil') ?></div>
                             <?php endif; ?>
                             <div class="card-body">
                                 <div class="card-name"><?= htmlspecialchars($d['name']) ?></div>
@@ -529,8 +529,8 @@ $categories = $pdo->query("SELECT DISTINCT category FROM designs WHERE is_active
 // Render a carousel section
 function renderCarousel(string $id, array $items, string $type): void
 {
-    $emojis = ['layout' => '&#128444;', 'filter' => '&#127912;'];
-    $emoji  = $emojis[$type] ?? '&#128248;';
+    $glyphs = ['layout' => 'layout-cards', 'filter' => 'adjustments'];
+    $glyph  = $glyphs[$type] ?? 'camera';
     echo '<div class="carousel-outer">';
     echo '<div class="carousel-wrap">';
     echo '<button class="carousel-btn prev" onclick="slideCarousel(\'' . $id . '\', -1)">‹</button>';
@@ -540,9 +540,9 @@ function renderCarousel(string $id, array $items, string $type): void
         echo '<div class="custom-card" data-id="' . $item['id'] . '" data-type="' . $type . '" onclick="selectCard(this, \'' . $type . '\')">';
         if ($img) {
             echo '<img class="card-img" src="' . htmlspecialchars($img) . '" alt="' . htmlspecialchars($item['name']) . '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">';
-            echo '<div class="card-img-placeholder" style="display:none">' . $emoji . '</div>';
+            echo '<div class="card-img-placeholder" style="display:none">' . icon($glyph) . '</div>';
         } else {
-            echo '<div class="card-img-placeholder">' . $emoji . '</div>';
+            echo '<div class="card-img-placeholder">' . icon($glyph) . '</div>';
         }
         echo '<div class="card-body">';
         echo '<div class="card-name">' . htmlspecialchars($item['name']) . '</div>';

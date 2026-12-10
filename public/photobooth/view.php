@@ -1,6 +1,7 @@
 <?php
 // This is what the QR code links to after a photobooth session. It shows the photos taken and allows downloading them.
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../includes/icons.php';
 
 $code    = trim($_GET['code'] ?? '');
 $session = null;
@@ -21,6 +22,8 @@ $photos = $session ? json_decode($session['photos'], true) : [];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $code ? "Photos · $code" : 'Not Found' ?> | Pixel Pod Photobooth</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" href="/public/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
     <style>
         * {
             box-sizing: border-box;
@@ -161,14 +164,14 @@ $photos = $session ? json_decode($session['photos'], true) : [];
 
         <?php if (!$session): ?>
             <!-- Not found -->
-            <div class="not-found">&#128473;</div>
+            <div class="not-found"><?= icon('photo') ?></div>
             <h2 style="font-family:'Playfair Display',serif;color:#6b0f0f;margin-bottom:8px">Photos Not Found</h2>
             <p style="color:#6b7280;font-size:.88rem;margin-bottom:20px">
                 This QR code may be invalid or expired.<br>
                 Code: <strong><?= htmlspecialchars($code ?: 'none') ?></strong>
             </p>
             <a href="/public/photobooth/index.php" class="btn-dl">
-                &#128248; Take New Photos
+                <?= icon('camera') ?> Take New Photos
             </a>
 
         <?php else: ?>
@@ -195,12 +198,12 @@ $photos = $session ? json_decode($session['photos'], true) : [];
             <?php foreach ($photos as $i => $f): ?>
                 <a href="/uploads/photos/<?= htmlspecialchars($f) ?>"
                     download="pixelpod_photo_<?= $i + 1 ?>.png" class="btn-dl" style="margin-bottom:8px">
-                    &#128229; Download Photo <?= $i + 1 ?>
+                    <?= icon('download') ?> Download Photo <?= $i + 1 ?>
                 </a>
             <?php endforeach; ?>
 
             <a href="/public/photobooth/index.php" class="btn-ghost">
-                &#128248; Take New Photos
+                <?= icon('camera') ?> Take New Photos
             </a>
 
             <div class="meta">
@@ -210,6 +213,7 @@ $photos = $session ? json_decode($session['photos'], true) : [];
             </div>
         <?php endif; ?>
     </div>
+    <?php iconSprite(); ?>
 </body>
 
 </html>

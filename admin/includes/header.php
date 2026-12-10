@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/csrf.php';
 require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/icons.php';
 requireAdmin();
 $pageTitle  = $pageTitle  ?? 'Dashboard';
 $activePage = $activePage ?? 'dashboard';
@@ -17,7 +18,6 @@ $ini = strtoupper(substr($u['first_name'], 0, 1) . substr($u['last_name'], 0, 1)
   <title><?= htmlspecialchars($pageTitle) ?> | Pixel Pod Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= SITE_URL ?>/admin/css/admin.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
   <link rel="icon" href="<?= SITE_URL ?>/public/favicon.ico?v=2" sizes="32x32">
   <link rel="icon" href="<?= SITE_URL ?>/public/favicon.svg?v=2" type="image/svg+xml">
   <style>
@@ -62,12 +62,12 @@ $ini = strtoupper(substr($u['first_name'], 0, 1) . substr($u['last_name'], 0, 1)
   <div class="admin-main">
     <header class="admin-topbar">
       <div style="display:flex;align-items:center;gap:16px">
-        <button id="sidebarToggle" style="display:none;background:none;border:none;cursor:pointer;font-size:1.3rem">☰</button>
+        <button id="sidebarToggle" style="display:none;background:none;border:none;cursor:pointer;font-size:1.3rem"><?= icon('menu-2') ?></button>
         <div class="topbar-title"><?= htmlspecialchars($pageTitle) ?></div>
       </div>
       <div class="topbar-right">
         <span class="topbar-date"><?= date('l, F j, Y') ?></span>
-        <a href="<?= SITE_URL ?>/admin/inquiries.php" class="notif-btn" title="Inquiries">💬
+        <a href="<?= SITE_URL ?>/admin/inquiries.php" class="notif-btn" title="Inquiries"><?= icon('message') ?>
           <?php if (getDB()->query("SELECT COUNT(*) FROM inquiries WHERE is_read=0")->fetchColumn() > 0): ?>
             <span class="notif-dot"></span>
           <?php endif; ?>

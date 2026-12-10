@@ -834,3 +834,15 @@ ul {
     grid-template-columns: 1fr;
   }
 }
+/* Icons: one Tabler sprite, printed by iconSprite() in includes/icons.php.
+   A glyph is one em tall and inherits currentColor, so a card that sets its
+   own font-size sizes its icon with it. */
+.pp-icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.14em;
+}
+.pp-icon-sm { width: .85em; height: .85em; vertical-align: -0.1em; }
+.pp-icon-lg { width: 1.5em; height: 1.5em; vertical-align: -0.3em; }
+.pp-icon-xl { width: 2.6em; height: 2.6em; vertical-align: -0.55em; }

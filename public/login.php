@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/icons.php';
 sendSecurityHeaders();
 hardenSession();
 if (isLoggedIn()) {
@@ -26,6 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <title>Login | Pixel Pod Photobooth</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= SITE_URL ?>/public/css/style.css">
+  <link rel="icon" href="<?= SITE_URL ?>/public/favicon.ico" sizes="32x32">
+  <link rel="icon" href="<?= SITE_URL ?>/public/favicon.svg" type="image/svg+xml">
   <style>
     body { min-height: 100vh; display: flex; flex-direction: column; background-image: url('https://images.unsplash.com/photo-1519741497674-611481863552?w=1920&q=80'); background-size: cover; background-position: center; background-repeat: no-repeat; }
     body::before { content: ''; position: fixed; inset: 0; background: rgba(56, 8, 8, 0.80); z-index: 0; }
@@ -37,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="auth-page">
     <div style="width:100%;max-width:440px">
       <div style="text-align:center;margin-bottom:32px">
-        <div style="font-size:2.5rem;margin-bottom:8px">&#128248;</div>
+        <div style="font-size:2.5rem;margin-bottom:8px"><?= icon('camera') ?></div>
         <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:700;color:#fff">Pixel <em style="color:var(--gold-light)">Pod</em> Photobooth</div>
       </div>
       <div class="form-wrapper">
@@ -61,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </div>
     </div>
   </div>
+  <?php iconSprite(); ?>
   <script src="<?= SITE_URL ?>/public/js/main.js"></script>
 </body>
 </html>

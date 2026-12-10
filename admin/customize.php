@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->prepare("INSERT INTO designs (name,description,category,sample_image,sort_order) VALUES (?,?,?,?,?)")
                         ->execute([$name,$desc,$cat,$img,$order]);
                 }
-                $msg = "✓ " . ucfirst(rtrim($type,'s')) . " <strong>$name</strong> added!";
+                $msg = ucfirst(rtrim($type,'s')) . " <strong>$name</strong> added!";
             }
         }
 
@@ -54,14 +54,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id = intval($_POST['item_id'] ?? 0);
             if ($id > 0) {
                 $pdo->prepare("DELETE FROM $table WHERE id=?")->execute([$id]);
-                $msg = '✓ Item deleted.';
+                $msg = 'Item deleted.';
             }
         }
 
         if ($action === 'toggle') {
             $id = intval($_POST['item_id'] ?? 0);
             $pdo->prepare("UPDATE $table SET is_active = IF(is_active=1,0,1) WHERE id=?")->execute([$id]);
-            $msg = '✓ Visibility toggled.';
+            $msg = 'Visibility toggled.';
         }
 
         if ($action === 'update') {
@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->prepare("UPDATE designs SET name=?,description=?,category=?,sample_image=?,sort_order=? WHERE id=?")
                         ->execute([$name,$desc,trim($_POST['category']??'general'),$img,$ord,$id]);
                 }
-                $msg = '✓ Updated successfully.';
+                $msg = 'Updated successfully.';
             }
         }
     }
@@ -120,7 +120,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="admin-page-sub">Manage photo sizes, layouts, filters &amp; designs</div>
     </div>
     <a href="/public/customize.php" target="_blank" class="btn-save">
-        👁 Preview Public Page
+        <?= icon('eye') ?> Preview Public Page
     </a>
 </div>
 
@@ -198,14 +198,14 @@ require_once __DIR__ . '/includes/header.php';
                             <!-- Edit button -->
                             <button class="action-btn edit"
                                 onclick="openEdit(<?= htmlspecialchars(json_encode($item)) ?>, '<?= $tab ?>')"
-                                title="Edit">&#x270E;</button>
+                                title="Edit"><?= icon('pencil') ?></button>
                             <!-- Toggle visibility -->
                             <form method="POST" style="display:inline">
                             <?= csrfField('admin_form') ?>
                                 <input type="hidden" name="action"  value="toggle">
                                 <input type="hidden" name="type"    value="<?= $tab ?>">
                                 <input type="hidden" name="item_id" value="<?= $item['id'] ?>">
-                                <button type="submit" class="action-btn view" title="Toggle visibility">&#128065;</button>
+                                <button type="submit" class="action-btn view" title="Toggle visibility"><?= icon('eye') ?></button>
                             </form>
                             <!-- Delete -->
                             <form method="POST" style="display:inline" id="del-<?= $tab ?>-<?= $item['id'] ?>">
@@ -214,7 +214,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <input type="hidden" name="type"    value="<?= $tab ?>">
                                 <input type="hidden" name="item_id" value="<?= $item['id'] ?>">
                                 <button type="button" class="action-btn delete" title="Delete"
-                                    onclick="confirmDelete('del-<?= $tab ?>-<?= $item['id'] ?>')">&#128465;</button>
+                                    onclick="confirmDelete('del-<?= $tab ?>-<?= $item['id'] ?>')"><?= icon('trash') ?></button>
                             </form>
                         </div>
                     </td>
@@ -293,7 +293,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="modal-box" style="max-width:500px;max-height:90vh;overflow-y:auto">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;position:sticky;top:0;background:var(--card);padding-bottom:14px;border-bottom:1px solid var(--border)">
             <div class="modal-title">Edit Item</div>
-            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem">✕</button>
+            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem"><?= icon('x') ?></button>
         </div>
         <form method="POST" action="?tab=<?= $tab ?>" class="admin-form" id="editForm">
         <?= csrfField('admin_form') ?>

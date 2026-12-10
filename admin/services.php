@@ -118,9 +118,9 @@ $grads = ['135deg,#6b0f0f,#8b1a1a','135deg,#4a0808,#c9a84c','135deg,#8b1a1a,#c94
         </div>
         <p style="font-size:.84rem;color:var(--text-mid);margin-bottom:14px;line-height:1.6"><?= htmlspecialchars(mb_strimwidth($s['description'],0,100,'…')) ?></p>
         <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">
-            <span style="font-size:.75rem;background:rgba(107,15,15,.07);color:var(--maroon);padding:3px 10px;border-radius:100px">⏱ <?= $s['duration_hours'] ?>h</span>
-            <?php if($s['max_guests']): ?><span style="font-size:.75rem;background:rgba(59,130,246,.07);color:#3b82f6;padding:3px 10px;border-radius:100px">👥 <?= $s['max_guests'] ?></span><?php endif; ?>
-            <span style="font-size:.75rem;background:<?= $s['is_active']?'rgba(34,197,94,.07)':'rgba(239,68,68,.07)' ?>;color:<?= $s['is_active']?'#166534':'#991b1b' ?>;padding:3px 10px;border-radius:100px"><?= $s['is_active']?'&#10003; Active':'&#10006; Hidden' ?></span>
+            <span style="font-size:.75rem;background:rgba(107,15,15,.07);color:var(--maroon);padding:3px 10px;border-radius:100px"><?= icon('clock') ?> <?= $s['duration_hours'] ?>h</span>
+            <?php if($s['max_guests']): ?><span style="font-size:.75rem;background:rgba(59,130,246,.07);color:#3b82f6;padding:3px 10px;border-radius:100px"><?= icon('users') ?> <?= $s['max_guests'] ?></span><?php endif; ?>
+            <span style="font-size:.75rem;background:<?= $s['is_active']?'rgba(34,197,94,.07)':'rgba(239,68,68,.07)' ?>;color:<?= $s['is_active']?'#166534':'#991b1b' ?>;padding:3px 10px;border-radius:100px"><?= $s['is_active'] ? icon('check') . ' Active' : icon('x') . ' Hidden' ?></span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn-save" style="padding:8px 16px;font-size:.82rem;flex:1"
@@ -129,14 +129,14 @@ $grads = ['135deg,#6b0f0f,#8b1a1a','135deg,#4a0808,#c9a84c','135deg,#8b1a1a,#c94
             <?= csrfField('admin_form') ?>
                 <input type="hidden" name="action" value="toggle">
                 <input type="hidden" name="id" value="<?= $s['id'] ?>">
-                <button type="submit" class="btn-cancel" style="padding:8px 14px;font-size:.82rem" title="<?= $s['is_active']?'Hide from website':'Show on website' ?>"><?= $s['is_active']?'&#x274C;':'&#128065;' ?></button>
+                <button type="submit" class="btn-cancel" style="padding:8px 14px;font-size:.82rem" title="<?= $s['is_active']?'Hide from website':'Show on website' ?>"><?= $s['is_active'] ? icon('x') : icon('eye') ?></button>
             </form>
             <form method="POST" id="del-svc-<?= $s['id'] ?>" style="display:inline">
             <?= csrfField('admin_form') ?>
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="id" value="<?= $s['id'] ?>">
                 <button type="button" class="btn-danger" style="padding:8px 14px;font-size:.82rem"
-                    onclick="confirmDelete('del-svc-<?= $s['id'] ?>')">&#128465;</button>
+                    onclick="confirmDelete('del-svc-<?= $s['id'] ?>')"><?= icon('trash') ?></button>
             </form>
         </div>
     </div>
@@ -156,7 +156,7 @@ $grads = ['135deg,#6b0f0f,#8b1a1a','135deg,#4a0808,#c9a84c','135deg,#8b1a1a,#c94
     <div class="modal-box" style="max-width:620px;max-height:90vh;overflow-y:auto">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;position:sticky;top:0;background:var(--card);padding-bottom:14px;border-bottom:1px solid var(--border)">
             <div class="modal-title">&#43; Add New Package</div>
-            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem">✕</button>
+            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem"><?= icon('x') ?></button>
         </div>
         <form method="POST" enctype="multipart/form-data">
         <?= csrfField('admin_form') ?>
@@ -172,7 +172,7 @@ $grads = ['135deg,#6b0f0f,#8b1a1a','135deg,#4a0808,#c9a84c','135deg,#8b1a1a,#c94
             <?= renderImageTabs('add') ?>
             <div class="form-group" style="display:flex;align-items:center;gap:10px;margin-top:4px">
                 <input type="checkbox" name="is_active" id="addActive" checked style="width:auto">
-                <label for="addActive" style="margin:0;cursor:pointer;font-size:.88rem">Active, show on public website</label>
+                <label for="addActive" style="margin:0;cursor:pointer;font-size:.88rem">Active, shown on the public website</label>
             </div>
             <div class="form-actions"><button type="submit" class="btn-save">Add Package</button><button type="button" class="btn-cancel" data-modal-close>Cancel</button></div>
         </form>
@@ -184,7 +184,7 @@ $grads = ['135deg,#6b0f0f,#8b1a1a','135deg,#4a0808,#c9a84c','135deg,#8b1a1a,#c94
     <div class="modal-box" style="max-width:560px;max-height:90vh;overflow-y:auto">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;position:sticky;top:0;background:var(--card);padding-bottom:14px;border-bottom:1px solid var(--border)">
             <div class="modal-title">Edit Package Details</div>
-            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem">✕</button>
+            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem"><?= icon('x') ?></button>
         </div>
         <form method="POST">
         <?= csrfField('admin_form') ?>
@@ -199,7 +199,7 @@ $grads = ['135deg,#6b0f0f,#8b1a1a','135deg,#4a0808,#c9a84c','135deg,#8b1a1a,#c94
             </div>
             <div class="form-group" style="display:flex;align-items:center;gap:10px">
                 <input type="checkbox" name="is_active" id="editActive" style="width:auto">
-                <label for="editActive" style="margin:0;cursor:pointer;font-size:.88rem">Active, show on public website</label>
+                <label for="editActive" style="margin:0;cursor:pointer;font-size:.88rem">Active, shown on the public website</label>
             </div>
             <div class="form-actions"><button type="submit" class="btn-save">Save Changes</button><button type="button" class="btn-cancel" data-modal-close>Cancel</button></div>
         </form>
@@ -211,7 +211,7 @@ $grads = ['135deg,#6b0f0f,#8b1a1a','135deg,#4a0808,#c9a84c','135deg,#8b1a1a,#c94
     <div class="modal-box" style="max-width:500px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
             <div class="modal-title">Change Thumbnail</div>
-            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem">✕</button>
+            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem"><?= icon('x') ?></button>
         </div>
         <div id="editImgLabel" style="font-size:.85rem;color:var(--text-mid);margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)"></div>
 

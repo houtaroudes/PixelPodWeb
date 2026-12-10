@@ -1,0 +1,122 @@
+#!/usr/bin/env node
+/*
+ * The checks that belong to this repo, run by the shared commit guard.
+ *
+ *   node tools/pre-commit-checks.mjs
+ *
+ * The workspace keeps the guard in git-hooks/pre-commit and copies it into
+ * .git/hooks in every repo, and that guard runs this file when a repo has one.
+ * So this pair is installed and refreshed with one command, run from the
+ * workspace root:
+ *
+ *   bash install-git-hooks.sh
+ *
+ * Two things here are generated and committed, and both drift away from their
+ * source without saying anything:
+ *
+ *   public/favicon.ico    built from public/favicon.svg
+ *   site-preview/         the rendered pages Vercel serves, built from the
+ *                         public pages by tools/export-static.mjs
+ *
+ * The icon and the copied files are checked exactly, so neither can reach a
+ * commit while it disagrees with its source. The pages are the exception:
+ * comparing them means rendering them, which needs the app and its database
+ * running, and a commit hook cannot assume that. So a page edit without a
+ * staged snapshot page is a reminder that stops the commit, and
+ * PIXELPOD_SKIP_PAGE_CHECK says "this edit cannot change a rendered page".
+ */
+
+import { spawnSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
+
+/* Mirrors the page list and the copies in tools/export-static.mjs: change both
+   together, or this check will look at the wrong files. */
+const COPIES = [
+  ["site-preview/css/style.css", "public/css/style.css"],
+  ["site-preview/js/main.js", "public/js/main.js"],
+];
+const SNAPSHOT_PAGES = [
+  "site-preview/index.html",
+  "site-preview/services.html",
+  "site-preview/customize.html",
+  "site-preview/contact.html",
+];
+/* The pages the export renders, and everything they include. auth.php and
+   csrf.php decide whether the account buttons appear, and icons.php is the
+   sprite inlined into the page, so a change to any of them can change what the
+   snapshot says. */
+const PAGE_SOURCE = /^(includes\/[A-Za-z0-9_.-]+\.php|public\/(index|services|customize|contact)\.php)$/;
+
+const problems = [];
+const read = (path) => readFile(path).then((buffer) => buffer, () => null);
+
+/* git rewrites line endings on checkout in this workspace (core.autocrlf), so a
+   copy can differ only in its carriage returns and still be the same stylesheet
+   or script. Everything else has to match byte for byte. */
+const withoutCr = (buffer) => Buffer.from([...buffer].filter((byte) => byte !== 13));
+const sameText = (a, b) => a.equals(b) || withoutCr(a).equals(withoutCr(b));
+
+/* The staged set, which is what this commit will contain. Outside a repository
+   there is nothing to ask, and then only the file checks below can run. */
+function stagedFiles() {
+  const list = spawnSync("git", ["diff", "--cached", "--name-only", "--diff-filter=ACMR"], { encoding: "utf8" });
+  if (list.status !== 0) return null;
+  return list.stdout.split("\n").filter(Boolean);
+}
+
+/* ------------------------------------------------------------ the icon */
+
+/* Exact: the tool re-renders public/favicon.svg, compares the result with
+   public/favicon.ico, and then with the copies the booth and the snapshot
+   deploy, so one command covers all three. */
+const icon = spawnSync(process.execPath, ["tools/build-favicon-ico.mjs", "--check"], { encoding: "utf8" });
+if (icon.status !== 0) {
+  const detail = `${icon.stdout || ""}${icon.stderr || ""}`.trim();
+  problems.push(`${detail || `tools/build-favicon-ico.mjs --check exited with ${icon.status}`}
+Rebuild the icon with: node tools/build-favicon-ico.mjs`);
+}
+
+/* ------------------------------------------------ the copied snapshot files */
+
+/* Exact: the export copies these rather than generating them, so a mismatch
+   means the snapshot was left behind by an earlier version of the source. */
+const stale = [];
+for (const [copied, original] of COPIES) {
+  const [inSnapshot, inSource] = await Promise.all([read(copied), read(original)]);
+  if (!inSnapshot) stale.push(`${copied} is missing`);
+  else if (!inSource) stale.push(`${original} is missing, so ${copied} cannot be checked`);
+  else if (!sameText(inSnapshot, inSource)) stale.push(`${copied} is not a copy of ${original}`);
+}
+if (stale.length) {
+  problems.push(`${stale.join("\n")}
+The export copies these files, so it has to run again with the app started:
+  node tools/export-static.mjs
+  git add site-preview`);
+}
+
+/* ------------------------------------------------------------ the pages */
+
+const staged = stagedFiles();
+if (staged) {
+  const sources = staged.filter((path) => PAGE_SOURCE.test(path));
+  const pages = staged.filter((path) => SNAPSHOT_PAGES.includes(path));
+  if (sources.length && !pages.length && !process.env.PIXELPOD_SKIP_PAGE_CHECK) {
+    problems.push(`these are staged and no snapshot page is:
+  ${sources.join("\n  ")}
+site-preview/ is what Vercel serves, so the live pages stay as they are until
+the export runs again:
+  node tools/export-static.mjs
+  git add site-preview
+An edit that cannot change what a page says still needs the export, so for that
+one, and only for that one, commit anyway with:
+  PIXELPOD_SKIP_PAGE_CHECK=1 git commit ...`);
+  }
+}
+
+if (problems.length) {
+  for (const problem of problems) console.error(`\n[repo checks] ${problem}`);
+  console.error("");
+  process.exit(1);
+}
+
+console.log("[repo checks] the icon matches its SVG, and the snapshot copies match their sources.");

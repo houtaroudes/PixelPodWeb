@@ -496,7 +496,7 @@ $filters = $pdo->query("SELECT * FROM filters WHERE is_active=1 ORDER BY sort_or
     <div style="max-width:600px;margin:0 auto;padding:0 24px">
         <div style="font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light);margin-bottom:12px">PixelPod Virtual Booth</div>
         <h1>Strike a Pose, <em>Capture the Moment</em></h1>
-        <p>Take fun photobooth pictures right here in your browser, no app needed! Get your photos instantly with a QR code.</p>
+        <p>Take fun photobooth pictures right here in your browser, with no app needed! Get your photos instantly with a QR code.</p>
     </div>
 </div>
 
@@ -510,13 +510,13 @@ $filters = $pdo->query("SELECT * FROM filters WHERE is_active=1 ORDER BY sort_or
         <div style="margin-bottom:10px;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-mid)">Layout</div>
         <div class="layout-choices">
             <div class="layout-choice active" data-layout="strip" onclick="selectLayout(this)">
-                <div class="icon">🎞️</div>
+                <div class="icon"><?= icon('layout-rows') ?></div>
                 <h3>Photo Strip</h3>
                 <p>Classic vertical strip: the timeless photobooth look</p>
                 <span class="shots-badge">3 shots</span>
             </div>
             <div class="layout-choice" data-layout="grid" onclick="selectLayout(this)">
-                <div class="icon">⊞</div>
+                <div class="icon"><?= icon('layout-grid') ?></div>
                 <h3>Photo Grid</h3>
                 <p>Fun 2×2 grid, great for groups and parties!</p>
                 <span class="shots-badge">4 shots</span>
@@ -536,10 +536,10 @@ $filters = $pdo->query("SELECT * FROM filters WHERE is_active=1 ORDER BY sort_or
         </div>
 
         <button class="btn-primary" style="width:100%;padding:16px;font-size:1.05rem;border:none;cursor:pointer" onclick="startCamera()">
-            &#128248; Start Photobooth →
+            <?= icon('camera') ?> Start Photobooth →
         </button>
         <p style="text-align:center;font-size:.8rem;color:var(--text-light);margin-top:12px">
-            Your browser will ask for camera permission, click <strong>Allow</strong>
+            Your browser will ask for camera permission, so click <strong>Allow</strong>
         </p>
     </div>
 
@@ -557,7 +557,7 @@ $filters = $pdo->query("SELECT * FROM filters WHERE is_active=1 ORDER BY sort_or
                     <div class="flash-anim" id="flashAnim"></div>
                 </div>
                 <p style="text-align:center;font-size:.78rem;color:var(--text-light);margin-top:10px">
-                    &#128247; Camera is mirrored so it feels natural your photo will be correct!
+                    <?= icon('camera') ?> Camera is mirrored so it feels natural your photo will be correct!
                 </p>
             </div>
 
@@ -575,7 +575,7 @@ $filters = $pdo->query("SELECT * FROM filters WHERE is_active=1 ORDER BY sort_or
                 <!-- Controls -->
                 <div class="cam-controls">
                     <button class="btn-capture" id="captureBtn" onclick="startCountdown()">
-                        &#128248; Take Photo
+                        <?= icon('camera') ?> Take Photo
                     </button>
                     <div style="background:rgba(107,15,15,.06);border-radius:10px;padding:12px;font-size:.78rem;color:var(--text-mid);text-align:center">
                         <strong id="layoutLabel">Strip · 3 shots</strong><br>
@@ -596,25 +596,25 @@ $filters = $pdo->query("SELECT * FROM filters WHERE is_active=1 ORDER BY sort_or
     <div id="screenLoading" class="pb-loading">
         <div class="spinner"></div>
         <div style="font-family:var(--font-display);font-size:1.5rem;color:var(--maroon-deep);margin-bottom:8px">Developing your photos...</div>
-        <div style="color:var(--text-light);font-size:.9rem">Saving to server and generating your QR code 📱</div>
+        <div style="color:var(--text-light);font-size:.9rem">Saving to server and generating your QR code</div>
     </div>
 
     <!-- SCREEN 4: RESULT -->
     <div id="screenResult" class="pb-result-wrap">
-        <div style="font-size:3rem;margin-bottom:12px">&#127881;</div>
+        <div style="font-size:3rem;margin-bottom:12px"><?= icon('confetti') ?></div>
         <h2 style="font-family:var(--font-display);font-size:2.2rem;color:var(--maroon-deep);margin-bottom:8px">Your Photos are Ready!</h2>
         <p style="color:var(--text-mid);margin-bottom:32px">Scan the QR code with your phone or download below!</p>
 
         <div class="result-grid">
             <!-- Photo preview (strip or grid) -->
             <div>
-                <div style="font-weight:700;color:var(--maroon-deep);margin-bottom:12px;font-size:.9rem">&#128248; Your Photos</div>
+                <div style="font-weight:700;color:var(--maroon-deep);margin-bottom:12px;font-size:.9rem"><?= icon('camera') ?> Your Photos</div>
                 <div id="photoPreview"></div>
             </div>
 
             <!-- QR code -->
             <div>
-                <div style="font-weight:700;color:var(--maroon-deep);margin-bottom:12px;font-size:.9rem">&#128199; Your QR Code</div>
+                <div style="font-weight:700;color:var(--maroon-deep);margin-bottom:12px;font-size:.9rem"><?= icon('qrcode') ?> Your QR Code</div>
                 <div class="qr-box">
                     <img id="qrImg" src="" alt="QR Code">
                     <div class="qr-code-text" id="sessionCodeText"></div>
@@ -623,15 +623,15 @@ $filters = $pdo->query("SELECT * FROM filters WHERE is_active=1 ORDER BY sort_or
                     </p>
                     <div class="result-actions">
                         <a id="downloadBtn" href="#" download class="btn-primary" style="text-align:center;text-decoration:none;padding:12px">
-                            &#128229; Download Strip
+                            <?= icon('download') ?> Download Strip
                         </a>
                         <a id="viewOnlineBtn" href="#" target="_blank"
                             style="display:block;padding:10px;border:2px solid var(--border);border-radius:8px;text-align:center;font-size:.85rem;font-weight:600;color:var(--text-mid);text-decoration:none">
-                            &#128065; View Online
+                            <?= icon('eye') ?> View Online
                         </a>
                         <button onclick="startOver()"
                             style="padding:10px;border:2px solid var(--border);border-radius:8px;background:none;font-size:.85rem;font-weight:600;color:var(--text-mid);cursor:pointer">
-                            &#128248; Take Another
+                            <?= icon('camera') ?> Take Another
                         </button>
                     </div>
                 </div>
@@ -817,7 +817,7 @@ $filters = $pdo->query("SELECT * FROM filters WHERE is_active=1 ORDER BY sort_or
             document.getElementById('captureBtn').disabled = false;
         } else {
             // All shots done!
-            document.getElementById('shotStatus').textContent = '✅ All shots done! Saving...';
+            document.getElementById('shotStatus').textContent = 'All shots done! Saving...';
             setTimeout(savePhotos, 800);
         }
     }
