@@ -55,5 +55,17 @@ if (str_contains($path, '..')) {
     return $notFound();
 }
 
+// uploads/ is for pictures, and only pictures. The built-in server runs any
+// .php it is handed and ignores .htaccess, so a script that reached this folder
+// would execute here even with the Apache guard in place. The extensions below
+// are the ones includes/image_helper.php can save; everything else is a 404, so
+// there is no path on this server that runs a file out of an upload folder.
+if (str_starts_with($path, '/uploads/')) {
+    $uploaded = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    if (!in_array($uploaded, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
+        return $notFound();
+    }
+}
+
 // Everything else is a page or an asset: let the built-in server serve it.
 return false;

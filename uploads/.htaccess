@@ -1,0 +1,28 @@
+# Nothing under uploads/ is meant to run. Everything here is a file a visitor or
+# an admin uploaded, so PHP must never execute it and a script that lands here
+# must never be served.
+#
+# The upload code already saves every image under an extension it read from the
+# file's own bytes (includes/image_helper.php), so a .php cannot be written by
+# that path. This is the second lock, for a file that arrives some other way.
+#
+# Apache honours this only where AllowOverride permits it; the XAMPP default for
+# htdocs does. mod_php is wrapped because asking for php_flag on a server without
+# PHP loaded is a 500 rather than a no-op.
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+RemoveHandler .php .phtml .phps .php3 .php4 .php5 .php7 .php8 .phar
+RemoveType .php .phtml .phps .php3 .php4 .php5 .php7 .php8 .phar
+
+<FilesMatch "\.(php|phtml|phps|php[0-9]|phar|inc)$">
+    Require all denied
+</FilesMatch>
