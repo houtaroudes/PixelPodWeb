@@ -47,7 +47,7 @@ $customers = $stmt->fetchAll();
 <div class="filters-bar">
     <form method="GET" style="display:contents">
         <input type="text" class="filter-input" name="q"
-               placeholder="&#128269; Search by username, name, or email…"
+               placeholder="Search by username, name, or email…"
                value="<?= htmlspecialchars($search) ?>">
         <button type="submit" class="btn-save" style="padding:9px 20px">Search</button>
         <a href="<?= SITE_URL ?>/admin/customers.php" class="btn-cancel" style="padding:9px 20px">Reset</a>
@@ -87,13 +87,13 @@ $customers = $stmt->fetchAll();
                     <td style="font-weight:600">₱<?= number_format($c['total_spent'],0) ?></td>
                     <td>
                         <div style="display:flex;gap:6px">
-                            <a href="<?= SITE_URL ?>/admin/bookings.php?q=<?= urlencode($c['username']) ?>" class="action-btn view" title="View bookings">&#128203;</a>
+                            <a href="<?= SITE_URL ?>/admin/bookings.php?q=<?= urlencode($c['username']) ?>" class="action-btn view" title="View bookings"><?= icon('calendar-check') ?></a>
                             <form method="POST" id="del-c-<?= $c['id'] ?>" style="display:inline">
                             <?= csrfField('admin_form') ?>
                                 <input type="hidden" name="action"  value="delete">
                                 <input type="hidden" name="user_id" value="<?= $c['id'] ?>">
                                 <button type="button" class="action-btn delete" title="Delete"
-                                    onclick="confirmDelete('del-c-<?= $c['id'] ?>')">&#128465;</button>
+                                    onclick="confirmDelete('del-c-<?= $c['id'] ?>')"><?= icon('trash') ?></button>
                             </form>
                         </div>
                     </td>

@@ -90,7 +90,7 @@ $bookings = $stmt->fetchAll();
 <!-- Table -->
 <div class="admin-table-card">
     <div style="padding:16px 20px;border-bottom:1px solid var(--border)">
-        <input type="text" id="tableSearch" class="filter-input" placeholder="&#128269; Quick filter table…" style="max-width:300px">
+        <input type="text" id="tableSearch" class="filter-input" placeholder="Quick filter table…" style="max-width:300px">
     </div>
     <div style="overflow-x:auto">
         <table class="admin-table">
@@ -124,7 +124,7 @@ $bookings = $stmt->fetchAll();
                         <td>
                             <div style="font-size:.88rem;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><?= htmlspecialchars($b['event_name']) ?></div>
                             <?php if ($b['venue']): ?>
-                                <div style="font-size:.75rem;color:var(--text-light)">&#128205; <?= htmlspecialchars(mb_strimwidth($b['venue'], 0, 28, '…')) ?></div>
+                                <div style="font-size:.75rem;color:var(--text-light)"><?= icon('map-pin') ?> <?= htmlspecialchars(mb_strimwidth($b['venue'], 0, 28, '…')) ?></div>
                             <?php endif; ?>
                         </td>
                         <td>
@@ -136,17 +136,17 @@ $bookings = $stmt->fetchAll();
                         <td style="font-weight:600;font-size:.88rem">₱<?= number_format($b['paid_amount'] ?? $b['service_price'], 0) ?></td>
                         <td>
                             <div style="display:flex;gap:5px;flex-wrap:wrap">
-                                <button class="action-btn view" title="View" onclick="openViewModal(<?= htmlspecialchars(json_encode($b), ENT_QUOTES) ?>)">👁</button>
+                                <button class="action-btn view" title="View" onclick="openViewModal(<?= htmlspecialchars(json_encode($b), ENT_QUOTES) ?>)"><?= icon('eye') ?></button>
                                 <?php if ($b['status'] === 'pending'): ?>
-                                    <button class="action-btn approve" title="Approve" onclick="updateBookingStatus(<?= $b['id'] ?>,'approved')">&#10004;</button>
-                                    <button class="action-btn reject" title="Reject" onclick="updateBookingStatus(<?= $b['id'] ?>,'rejected')">&#128473;</button>
+                                    <button class="action-btn approve" title="Approve" onclick="updateBookingStatus(<?= $b['id'] ?>,'approved')"><?= icon('check') ?></button>
+                                    <button class="action-btn reject" title="Reject" onclick="updateBookingStatus(<?= $b['id'] ?>,'rejected')"><?= icon('x') ?></button>
                                 <?php endif; ?>
-                                <button class="action-btn edit" title="Edit" onclick="openEditModal(<?= htmlspecialchars(json_encode($b), ENT_QUOTES) ?>)">&#9998;</button>
+                                <button class="action-btn edit" title="Edit" onclick="openEditModal(<?= htmlspecialchars(json_encode($b), ENT_QUOTES) ?>)"><?= icon('pencil') ?></button>
                                 <form method="POST" id="del-<?= $b['id'] ?>" style="display:inline">
                                 <?= csrfField('admin_form') ?>
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="booking_id" value="<?= $b['id'] ?>">
-                                    <button type="button" class="action-btn delete" title="Delete" onclick="confirmDelete('del-<?= $b['id'] ?>')">&#128465;</button>
+                                    <button type="button" class="action-btn delete" title="Delete" onclick="confirmDelete('del-<?= $b['id'] ?>')"><?= icon('trash') ?></button>
                                 </form>
                             </div>
                         </td>
@@ -162,7 +162,7 @@ $bookings = $stmt->fetchAll();
     <div class="modal-box" style="max-width:620px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
             <div class="modal-title" id="viewTitle">Booking Details</div>
-            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem">✕</button>
+            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem"><?= icon('x') ?></button>
         </div>
         <div id="viewBody"></div>
     </div>
@@ -173,7 +173,7 @@ $bookings = $stmt->fetchAll();
     <div class="modal-box">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
             <div class="modal-title">Update Booking</div>
-            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem">✕</button>
+            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem"><?= icon('x') ?></button>
         </div>
         <form method="POST">
         <?= csrfField('admin_form') ?>

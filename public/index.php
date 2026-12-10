@@ -10,7 +10,7 @@ $grads = ['135deg,#6b0f0f,#8b1a1a', '135deg,#4a0808,#c9a84c', '135deg,#8b1a1a,#c
 <section class="hero">
   <div class="hero-container">
     <div class="hero-content">
-      <div class="hero-badge">&#10025;Philippines' One of the Best Photobooth Experience</div>
+      <div class="hero-badge"><?= icon('sparkles') ?> Philippines' One of the Best Photobooth Experience</div>
       <h1 class="hero-title">Capture Every <em>Magical</em> Moment</h1>
       <p class="hero-desc">Pixel Pod Photobooth transforms your events into lasting memories. Premium booths, instant prints, and unforgettable experiences for weddings, debuts, and corporate events.</p>
       <div class="hero-cta">
@@ -46,8 +46,8 @@ $grads = ['135deg,#6b0f0f,#8b1a1a', '135deg,#4a0808,#c9a84c', '135deg,#8b1a1a,#c
             alt="360° Booth">
           <span class="photo-card-text">360° Booth</span>
         </div>
-        <div class="floating-badge">&#10004; Premium Quality</div>
-        <div class="floating-badge">&#128241; Digital Gallery</div>
+        <div class="floating-badge"><?= icon('check') ?> Premium Quality</div>
+        <div class="floating-badge"><?= icon('device-mobile') ?> Digital Gallery</div>
       </div>
     </div>
 </section>
@@ -70,13 +70,16 @@ $grads = ['135deg,#6b0f0f,#8b1a1a', '135deg,#4a0808,#c9a84c', '135deg,#8b1a1a,#c
                 style="width:100%;height:100%;object-fit:cover"
                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
             <?php endif; ?>
+            <div style="display:<?= $imgSrc ? 'none' : 'flex' ?>;width:100%;height:100%;align-items:center;justify-content:center;font-size:3.5rem">
+              <?= icon(packageGlyph($s['name'])) ?>
+            </div>
           </div>
           <div class="service-card-body">
             <h3 class="service-card-name"><?= htmlspecialchars($s['name']) ?></h3>
             <p class="service-card-desc"><?= htmlspecialchars(mb_strimwidth($s['description'], 0, 110, '…')) ?></p>
             <div class="service-card-meta">
               <div class="service-price">₱<?= number_format($s['price'], 0) ?><span>/event</span></div>
-              <span class="service-duration">⏱ <?= $s['duration_hours'] ?>hrs</span>
+              <span class="service-duration"><?= icon('clock') ?> <?= $s['duration_hours'] ?>hrs</span>
             </div>
           </div>
         </div>
@@ -96,22 +99,22 @@ $grads = ['135deg,#6b0f0f,#8b1a1a', '135deg,#4a0808,#c9a84c', '135deg,#8b1a1a,#c
     </div>
     <div class="features-grid">
       <div class="feature-card">
-        <div class="feature-icon">&#128199;</div>
+        <div class="feature-icon"><?= icon('photo') ?></div>
         <h3>Instant Prints</h3>
         <p>High-quality prints in under 10 seconds so guests take home memories right away.</p>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">&#127912;</div>
+        <div class="feature-icon"><?= icon('pencil') ?></div>
         <h3>Custom Designs</h3>
         <p>Personalized templates and backdrops tailored to your event's theme and branding.</p>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">&#128100;</div>
+        <div class="feature-icon"><?= icon('user') ?></div>
         <h3>Dedicated Attendant</h3>
         <p>Every booking includes a friendly professional attendant to guide your guests.</p>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">&#128241;</div>
+        <div class="feature-icon"><?= icon('device-mobile') ?></div>
         <h3>Digital Gallery</h3>
         <p>All photos uploaded to a private online gallery accessible for 30 days after the event.</p>
       </div>
@@ -123,7 +126,7 @@ $grads = ['135deg,#6b0f0f,#8b1a1a', '135deg,#4a0808,#c9a84c', '135deg,#8b1a1a,#c
   <div class="container">
     <div class="section-tag">Limited Slots Available</div>
     <h2>Ready to Make Memories?</h2>
-    <p>Don't miss your date: our calendar fills up fast. Book your Pixel Pod experience today.</p>
+    <p>Don't miss your date, our calendar fills up fast. Book your Pixel Pod experience today.</p>
     <a href="<?= SITE_URL ?>/public/booking.php" class="btn-primary" style="font-size:1.05rem;padding:16px 44px">Book Now, It's Easy!</a>
   </div>
 </section>

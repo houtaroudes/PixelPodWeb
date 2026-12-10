@@ -2,7 +2,7 @@
   <div class="footer-container">
     <div class="footer-brand">
       <div class="footer-logo">
-        <span class="logo-icon">&#128248;</span>
+        <span class="logo-icon"><?= icon('camera') ?></span>
         <span class="logo-text">Pixel <em>Pod</em></span>
       </div>
       <p>Creating unforgettable memories, one snapshot at a time. The Philippines' premier photobooth experience.</p>
@@ -18,8 +18,8 @@
     </div>
     <div class="footer-contact">
       <h4>Get in Touch</h4>
-      <p>&#128386; <a href="mailto:houtaroudes@gmail.com">houtaroudes@gmail.com</a></p>
-      <p>&#9990; +63 917 130 4683</p>
+      <p><?= icon('mail') ?> <a href="mailto:houtaroudes@gmail.com">houtaroudes@gmail.com</a></p>
+      <p><?= icon('phone') ?> +63 917 130 4683</p>
       <p>Instagram: @pixelpod.ph</p>
       <p>Facebook: pxlpod.ph</p>
       <div class="footer-social">
@@ -33,6 +33,7 @@
     <p class="footer-dev">Built with dedication by <a href="mailto:houtaroudes@gmail.com">HoutarouDes</a></p>
   </div>
 </footer>
+<?php iconSprite(); ?>
 <script src="<?= SITE_URL ?>/public/js/main.js"></script>
 <?= $extraScript ?? '' ?>
 </body></html>

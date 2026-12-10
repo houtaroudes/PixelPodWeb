@@ -49,25 +49,25 @@ $svcValues = json_encode(array_column($svcBreakdown,'cnt'));
 <!-- Stat Cards -->
 <div class="stat-cards">
     <div class="stat-card blue">
-        <div class="stat-icon">&#128176;</div>
+        <div class="stat-icon"><?= icon('cash') ?></div>
         <div class="stat-label">Total Revenue</div>
         <div class="stat-value">₱<?= number_format($totalRevenue,0) ?></div>
-        <span class="stat-change <?= $revChange>=0?'up':'down' ?>"><?= $revChange>=0?'▲':'▼' ?> <?= abs($revChange) ?>% vs last month</span>
+        <span class="stat-change <?= $revChange>=0?'up':'down' ?>"><?= $revChange>=0 ? icon('chevron-up') : icon('chevron-down') ?> <?= abs($revChange) ?>% vs last month</span>
     </div>
     <div class="stat-card green">
-        <div class="stat-icon">&#128197;</div>
+        <div class="stat-icon"><?= icon('calendar-check') ?></div>
         <div class="stat-label">Total Bookings</div>
         <div class="stat-value"><?= $totalBookings ?></div>
-        <span class="stat-change up">▲ <?= $approvedCount ?> approved</span>
+        <span class="stat-change up"><?= icon('chevron-up') ?> <?= $approvedCount ?> approved</span>
     </div>
     <div class="stat-card amber">
-        <div class="stat-icon">&#128101;</div>
+        <div class="stat-icon"><?= icon('users') ?></div>
         <div class="stat-label">Total Customers</div>
         <div class="stat-value"><?= $totalCustomers ?></div>
         <span class="stat-change up">Active users</span>
     </div>
     <div class="stat-card purple">
-        <div class="stat-icon">&#9203;</div>
+        <div class="stat-icon"><?= icon('hourglass') ?></div>
         <div class="stat-label">Pending Approval</div>
         <div class="stat-value"><?= $pendingCount ?></div>
         <span class="stat-change <?= $pendingCount>0?'down':'up' ?>"><?= $pendingCount>0?'Needs attention':'All clear!' ?></span>
@@ -142,7 +142,7 @@ $svcValues = json_encode(array_column($svcBreakdown,'cnt'));
         </div>
         <?php if(empty($upcomingEvents)): ?>
         <div style="text-align:center;padding:40px;color:var(--text-light)">
-            <div style="font-size:2rem;margin-bottom:8px">🗓️</div>
+            <div style="font-size:2rem;margin-bottom:8px"><?= icon('calendar-event') ?></div>
             No upcoming events
         </div>
         <?php else: ?>

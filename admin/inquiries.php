@@ -35,7 +35,7 @@ $unreadCount= $pdo->query("SELECT COUNT(*) FROM inquiries WHERE is_read=0")->fet
     <form method="POST">
     <?= csrfField('admin_form') ?>
 <input type="hidden" name="action" value="mark_all_read">
-        <button type="submit" class="btn-cancel" style="padding:9px 20px">&#9989; Mark All Read</button>
+        <button type="submit" class="btn-cancel" style="padding:9px 20px"><?= icon('check') ?> Mark All Read</button>
     </form>
 </div>
 
@@ -51,7 +51,7 @@ $unreadCount= $pdo->query("SELECT COUNT(*) FROM inquiries WHERE is_read=0")->fet
 
 <?php if(empty($inquiries)): ?>
 <div style="text-align:center;padding:80px;background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);border:1px solid var(--border)">
-    <div style="font-size:3rem;margin-bottom:16px">&#128172;</div>
+    <div style="font-size:3rem;margin-bottom:16px"><?= icon('message') ?></div>
     <h3 style="font-family:var(--font-display);color:var(--text-dark)">No inquiries</h3>
 </div>
 <?php else: ?>
@@ -69,21 +69,21 @@ $unreadCount= $pdo->query("SELECT COUNT(*) FROM inquiries WHERE is_read=0")->fet
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
                     <span style="font-weight:700;font-size:.95rem"><?= htmlspecialchars($inq['full_name']) ?></span>
                     <a href="mailto:<?= htmlspecialchars($inq['email']) ?>" style="font-size:.82rem;color:var(--maroon)"><?= htmlspecialchars($inq['email']) ?></a>
-                    <?php if($inq['phone']): ?><span style="font-size:.82rem;color:var(--text-light)">&#128222; <?= htmlspecialchars($inq['phone']) ?></span><?php endif; ?>
+                    <?php if($inq['phone']): ?><span style="font-size:.82rem;color:var(--text-light)"><?= icon('phone') ?> <?= htmlspecialchars($inq['phone']) ?></span><?php endif; ?>
                     <span style="font-size:.75rem;color:var(--text-light);margin-left:auto"><?= date('M d, Y g:i A',strtotime($inq['created_at'])) ?></span>
                 </div>
                 <?php if($inq['subject']): ?><div style="font-size:.85rem;font-weight:600;color:var(--maroon-deep);margin-bottom:8px">Re: <?= htmlspecialchars($inq['subject']) ?></div><?php endif; ?>
                 <p style="font-size:.9rem;color:var(--text-mid);line-height:1.6;margin-bottom:14px"><?= nl2br(htmlspecialchars($inq['message'])) ?></p>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <a href="mailto:<?= htmlspecialchars($inq['email']) ?>?subject=Re: <?= urlencode($inq['subject']??'Your Inquiry') ?>" class="btn-save" style="padding:7px 16px;font-size:.8rem;display:inline-block">📧 Reply</a>
+                    <a href="mailto:<?= htmlspecialchars($inq['email']) ?>?subject=Re: <?= urlencode($inq['subject']??'Your Inquiry') ?>" class="btn-save" style="padding:7px 16px;font-size:.8rem;display:inline-block"><?= icon('mail') ?> Reply</a>
                     <?php if(!$inq['is_read']): ?>
                     <form method="POST" style="display:inline">
                     <?= csrfField('admin_form') ?><input type="hidden" name="action" value="mark_read"><input type="hidden" name="inquiry_id" value="<?= $inq['id'] ?>">
-                        <button type="submit" class="btn-cancel" style="padding:7px 14px;font-size:.8rem">✅ Mark Read</button></form>
+                        <button type="submit" class="btn-cancel" style="padding:7px 14px;font-size:.8rem"><?= icon('check') ?> Mark Read</button></form>
                     <?php endif; ?>
                     <form method="POST" id="del-inq-<?= $inq['id'] ?>" style="display:inline"><input type="hidden" name="action" value="delete"><input type="hidden" name="inquiry_id" value="<?= $inq['id'] ?>">
                     <?= csrfField('admin_form') ?>
-                        <button type="button" class="btn-danger" style="padding:7px 14px;font-size:.8rem" onclick="confirmDelete('del-inq-<?= $inq['id'] ?>')">🗑 Delete</button></form>
+                        <button type="button" class="btn-danger" style="padding:7px 14px;font-size:.8rem" onclick="confirmDelete('del-inq-<?= $inq['id'] ?>')"><?= icon('trash') ?> Delete</button></form>
                 </div>
             </div>
         </div>

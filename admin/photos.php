@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='delete') {
         if ($row['qr_code']) @unlink(__DIR__.'/../uploads/photos/'.$row['qr_code']);
         $pdo->prepare("DELETE FROM photo_sessions WHERE id=?")->execute([$id]);
     }
-    $msg = '✓ Session deleted.';
+    $msg = 'Session deleted.';
 }
 
 // Fetch all sessions
@@ -109,13 +109,13 @@ $today  = count(array_filter($sessions, fn($s)=>date('Y-m-d',strtotime($s['creat
                 <td>
                     <div style="display:flex;gap:6px">
                         <a href="/public/photobooth/view.php?code=<?= urlencode($s['session_code']) ?>"
-                           target="_blank" class="action-btn view" title="View photos">👁</a>
+                           target="_blank" class="action-btn view" title="View photos"><?= icon('eye') ?></a>
                         <form method="POST" id="del-ps-<?= $s['id'] ?>" style="display:inline">
                         <?= csrfField('admin_form') ?>
                             <input type="hidden" name="action"     value="delete">
                             <input type="hidden" name="session_id" value="<?= $s['id'] ?>">
                             <button type="button" class="action-btn delete" title="Delete"
-                                onclick="confirmDelete('del-ps-<?= $s['id'] ?>')">&#128465;</button>
+                                onclick="confirmDelete('del-ps-<?= $s['id'] ?>')"><?= icon('trash') ?></button>
                         </form>
                     </div>
                 </td>

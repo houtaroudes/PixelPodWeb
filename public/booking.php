@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             <option value="">Select a package</option>
             <?php foreach($services as $s): ?>
             <option value="<?= $s['id'] ?>" data-duration="<?= $s['duration_hours'] ?>" data-price="<?= $s['price'] ?>" <?= $pre===$s['id']||((int)($_POST['service_id']??0)===$s['id'])?'selected':'' ?>>
-              <?= htmlspecialchars($s['name']) ?> ₱<?= number_format($s['price'],0) ?>
+              <?= htmlspecialchars($s['name']) ?> (₱<?= number_format($s['price'],0) ?>)
             </option>
             <?php endforeach; ?>
           </select>
@@ -109,29 +109,29 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
       <div class="form-group">
         <label>Preferred Payment Method *</label>
         <select name="payment_method" required id="payment_method" onchange="showPayInfo(this.value)">
-          <option value="">Select payment method</option>
-          <option value="gcash"  <?= ($_POST['payment_method']??'')==='gcash' ?'selected':'' ?>>💙 GCash</option>
-          <option value="maya"   <?= ($_POST['payment_method']??'')==='maya'  ?'selected':'' ?>>💚 Maya</option>
-          <option value="cod"    <?= ($_POST['payment_method']??'')==='cod'   ?'selected':'' ?>>💵 Cash on Delivery (COD)</option>
+          <option value="">Select a payment method</option>
+          <option value="gcash"  <?= ($_POST['payment_method']??'')==='gcash' ?'selected':'' ?>>GCash</option>
+          <option value="maya"   <?= ($_POST['payment_method']??'')==='maya'  ?'selected':'' ?>>Maya</option>
+          <option value="cod"    <?= ($_POST['payment_method']??'')==='cod'   ?'selected':'' ?>>Cash on Delivery (COD)</option>
         </select>
       </div>
 
       <!-- Payment info cards -->
       <div id="pay-info-gcash" class="pay-info-box" style="display:none;background:#e8f4ff;border:1px solid #90cdf4;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:.88rem;color:#1e40af">
-        💙 <strong>GCash:</strong> Send payment to <strong>0917 130 4683</strong> (Pixel Pod Photobooth). Screenshot your receipt and send to our Facebook or email after booking.
+        <?= icon('device-mobile') ?> <strong>GCash:</strong> Send payment to <strong>0917 130 4683</strong> (Pixel Pod Photobooth). Screenshot your receipt and send to our Facebook or email after booking.
       </div>
       <div id="pay-info-maya" class="pay-info-box" style="display:none;background:#e6fff2;border:1px solid #86efac;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:.88rem;color:#166534">
-        💚 <strong>Maya:</strong> Send payment to <strong>0917 130 4683</strong> (Pixel Pod Photobooth). Screenshot your receipt and send to our Facebook or email after booking.
+        <?= icon('wallet') ?> <strong>Maya:</strong> Send payment to <strong>0917 130 4683</strong> (Pixel Pod Photobooth). Screenshot your receipt and send to our Facebook or email after booking.
       </div>
       <div id="pay-info-cod" class="pay-info-box" style="display:none;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:.88rem;color:#92400e">
-        💵 <strong>Cash on Delivery (COD):</strong> Full payment is collected on the day of the event before the booth setup begins.
+        <?= icon('cash') ?> <strong>Cash on Delivery (COD):</strong> Full payment is collected on the day of the event before the booth setup begins.
       </div>
       <div class="form-group">
         <label>Special Requests</label>
         <textarea name="special_requests" placeholder="Custom backdrop, props, themes, etc."><?= htmlspecialchars($_POST['special_requests']??'') ?></textarea>
       </div>
       <button type="submit" class="form-submit">Submit Booking Request →</button>
-      <div style="text-align:center;margin-top:16px;font-size:.85rem;color:var(--text-light)">📋 Confirmed within 24 hours via email or phone.</div>
+      <div style="text-align:center;margin-top:16px;font-size:.85rem;color:var(--text-light)"><?= icon('clipboard-list') ?> Confirmed within 24 hours via email or phone.</div>
     </form>
     <script>
       

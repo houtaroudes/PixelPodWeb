@@ -47,7 +47,7 @@ $nextM = date('Y-m',strtotime($startDate.' +1 month'));
 
 <?php if(empty($grouped)): ?>
 <div style="text-align:center;padding:80px;background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);border:1px solid var(--border)">
-    <div style="font-size:3rem;margin-bottom:16px">&#128197;</div>
+    <div style="font-size:3rem;margin-bottom:16px"><?= icon('calendar-event') ?></div>
     <h3 style="font-family:var(--font-display);color:var(--text-dark);margin-bottom:8px">No Events This Month</h3>
     <p style="color:var(--text-light)">No approved bookings for <?= date('F Y',strtotime($startDate)) ?>.</p>
 </div>
@@ -76,13 +76,13 @@ $nextM = date('Y-m',strtotime($startDate.' +1 month'));
                 <span class="status-badge status-<?= $e['status'] ?>"><?= ucfirst($e['status']) ?></span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:.82rem;color:var(--text-mid)">
-                <div>&#128338; <?= date('h:i A',strtotime($e['start_time'])) ?> to <?= date('h:i A',strtotime($e['end_time'])) ?></div>
-                <div>&#128100; <?= htmlspecialchars($e['customer_name']) ?></div>
-                <div>&#128230; <?= htmlspecialchars($e['service_name']) ?></div>
-                <div>&#128179; <span class="status-badge status-<?= $e['payment_status']??'pending' ?>"><?= ucfirst($e['payment_status']??'pending') ?></span></div>
-                <?php if($e['venue']): ?><div style="grid-column:1/-1">&#128205; <?= htmlspecialchars($e['venue']) ?></div><?php endif; ?>
+                <div><?= icon('clock') ?> <?= date('h:i A',strtotime($e['start_time'])) ?> to <?= date('h:i A',strtotime($e['end_time'])) ?></div>
+                <div><?= icon('user') ?> <?= htmlspecialchars($e['customer_name']) ?></div>
+                <div><?= icon('package') ?> <?= htmlspecialchars($e['service_name']) ?></div>
+                <div><?= icon('credit-card') ?> <span class="status-badge status-<?= $e['payment_status']??'pending' ?>"><?= ucfirst($e['payment_status']??'pending') ?></span></div>
+                <?php if($e['venue']): ?><div style="grid-column:1/-1"><?= icon('map-pin') ?> <?= htmlspecialchars($e['venue']) ?></div><?php endif; ?>
                 <div style="font-weight:700;color:var(--maroon)">₱<?= number_format($e['price'],0) ?></div>
-                <?php if($e['customer_phone']): ?><div>&#9990; <?= htmlspecialchars($e['customer_phone']) ?></div><?php endif; ?>
+                <?php if($e['customer_phone']): ?><div><?= icon('phone') ?> <?= htmlspecialchars($e['customer_phone']) ?></div><?php endif; ?>
             </div>
         </div>
         <?php endforeach; ?>

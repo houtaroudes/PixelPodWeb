@@ -76,6 +76,32 @@ npm test        # strip geometry, filters and filename tests
 npm run dev
 ```
 
+## Generated Files
+
+Two files here are built from a source rather than written by hand. Each has a
+script that rewrites it, and takes `--check` to fail when the file on disk has
+drifted from its source:
+
+| File | Source | Rebuild |
+|---|---|---|
+| `includes/icons.php` | the glyph map in the script, read from Tabler | `node tools/build-icons.mjs` |
+| `public/favicon.ico` | `public/favicon.svg` | `node tools/build-favicon-ico.mjs` |
+
+The favicon script rasterises the SVG itself and encodes the PNG frames, so
+rebuilding the icon needs no browser and no image tool. It writes 16, 32 and 48
+pixel frames, and refreshes the copies under `booth/public/` and
+`site-preview/` when those folders are there, because the booth and the
+snapshot deploy on their own.
+
+`tools/pre-commit-checks.mjs` runs on every commit through the workspace commit
+guard. It re-checks the icon, compares the files the export copies
+(`site-preview/css/style.css` and `site-preview/js/main.js`) with their sources,
+and stops a change to a public page or to `includes/` that arrives without an
+exported snapshot page, so a stale icon or snapshot cannot be committed. The
+pages cannot be re-rendered inside a hook, so when an edit genuinely cannot
+change what a page says, that last one is waived for the commit with
+`PIXELPOD_SKIP_PAGE_CHECK=1 git commit ...`.
+
 ## Where It Is Live
 
 Vercel cannot run PHP or MySQL, and the landing page reads its packages from the

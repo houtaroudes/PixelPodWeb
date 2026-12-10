@@ -103,7 +103,7 @@ $totalPending = $pdo->query("SELECT COUNT(*) FROM payments WHERE payment_status=
                     <td><span class="status-badge status-<?= $p['payment_status'] ?>"><?= ucfirst($p['payment_status']) ?></span></td>
                     <td style="font-size:.82rem;color:var(--text-mid)"><?= htmlspecialchars($p['reference_number']??'-') ?></td>
                     <td style="font-size:.82rem;color:var(--text-mid)"><?= $p['paid_at']?date('M d, Y',strtotime($p['paid_at'])):'-' ?></td>
-                    <td><button class="action-btn edit" title="Edit" onclick="openEditPay(<?= htmlspecialchars(json_encode($p),ENT_QUOTES) ?>)">&#x270E;</button></td>
+                    <td><button class="action-btn edit" title="Edit" onclick="openEditPay(<?= htmlspecialchars(json_encode($p),ENT_QUOTES) ?>)"><?= icon('pencil') ?></button></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -116,7 +116,7 @@ $totalPending = $pdo->query("SELECT COUNT(*) FROM payments WHERE payment_status=
     <div class="modal-box">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
             <div class="modal-title">Update Payment</div>
-            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem">✕</button>
+            <button data-modal-close style="background:none;border:none;cursor:pointer;font-size:1.3rem"><?= icon('x') ?></button>
         </div>
         <form method="POST">
         <?= csrfField('admin_form') ?>
