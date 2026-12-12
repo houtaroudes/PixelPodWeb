@@ -116,15 +116,18 @@ The export copies these files, so it has to run again with the app started:
 
 /* icon() returns an empty string for a name that is not in the map, so a typo
    is a gap on the page and an error nowhere. Every template is read, not only
-   the staged ones, so one bad name stops the next commit instead of shipping. */
-const glyphs = await read(SPRITE).then((buffer) => {
-  const map = buffer?.toString("utf8").match(/const PP_ICONS = (\[[\s\S]*?\]);/);
+   the staged ones, so one bad name stops the next commit instead of shipping.
+   packageGlyph() picks the glyph for a package, so its map is read too: a name
+   it does not draw is the other way a blank icon reaches a page. */
+const sprite = (await read(SPRITE))?.toString("utf8") ?? "";
+const glyphs = (() => {
+  const map = sprite.match(/const PP_ICONS = (\[[\s\S]*?\]);/);
   try {
     return new Set(JSON.parse(map[1]));
   } catch {
     return null;
   }
-});
+})();
 if (!glyphs) {
   problems.push(`${SPRITE} does not list its glyphs, so the names in the templates cannot be checked.
 Rebuild it with: node tools/build-icons.mjs`);
@@ -146,6 +149,31 @@ That call draws nothing, so the page shows a gap and nothing else reports it.
 Use a name that ${SPRITE} lists, or add the glyph to tools/build-icons.mjs and
 rebuild:
   node tools/build-icons.mjs`);
+  }
+
+  /* The map is a few lines of generated PHP, so it is read as text: every
+     `'needle' => 'glyph'` pair, and the final fallback that any package name
+     without a match gets. */
+  if (/function packageGlyph\b/.test(sprite)) {
+    const body = sprite.match(/\$map = \[([\s\S]*?)\];/)?.[1];
+    const fallback = sprite.match(/function packageGlyph[\s\S]*?return '([^']*)';/)?.[1];
+    const pairs = [...(body ?? "").matchAll(/'([^']*)'\s*=>\s*'([^']*)'/g)].map((match) => [match[1], match[2]]);
+    const blank = pairs
+      .filter(([, name]) => !glyphs.has(name))
+      .map(([needle, name]) => `  package names that contain '${needle}' get '${name}'`);
+    if (fallback !== undefined && !glyphs.has(fallback)) {
+      blank.push(`  every other package name gets '${fallback}'`);
+    }
+    if (!body || fallback === undefined) {
+      problems.push(`${SPRITE}: the map or the fallback of packageGlyph() could not be read, so its glyphs cannot be checked.
+Rebuild it with: node tools/build-icons.mjs`);
+    } else if (blank.length) {
+      problems.push(`packageGlyph() in ${SPRITE} picks names that the sprite does not draw:
+${blank.join("\n")}
+Those packages draw nothing, so their cards show a gap and nothing else reports it.
+Fix the map in tools/build-icons.mjs, then rebuild:
+  node tools/build-icons.mjs`);
+    }
   }
 }
 
