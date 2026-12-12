@@ -19,7 +19,9 @@
  *                         public pages by tools/export-static.mjs
  *
  * The icon and the copied files are checked exactly, so neither can reach a
- * commit while it disagrees with its source. The pages are the exception:
+ * commit while it disagrees with its source. The templates are read too,
+ * because icon() draws nothing for a name that is not in the sprite map. The
+ * pages are the exception:
  * comparing them means rendering them, which needs the app and its database
  * running, and a commit hook cannot assume that. So a page edit without a
  * staged snapshot page is a reminder that stops the commit, and
@@ -27,7 +29,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 
 /* Mirrors the page list and the copies in tools/export-static.mjs: change both
    together, or this check will look at the wrong files. */
@@ -49,6 +51,22 @@ const PAGE_SOURCE = /^(includes\/[A-Za-z0-9_.-]+\.php|public\/(index|services|cu
 
 const problems = [];
 const read = (path) => readFile(path).then((buffer) => buffer, () => null);
+
+/* Folders that hold no template, and the generated sprite itself: it defines
+   icon() rather than calling it, and its own comment shows the call. */
+const SPRITE = "includes/icons.php";
+const SKIP_DIRS = new Set(["node_modules", "vendor", "site-preview", "uploads"]);
+
+async function templateFiles(directory) {
+  const found = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (entry.name.startsWith(".") || SKIP_DIRS.has(entry.name)) continue;
+    const path = directory === "." ? entry.name : `${directory}/${entry.name}`;
+    if (entry.isDirectory()) found.push(...(await templateFiles(path)));
+    else if (entry.name.endsWith(".php") && path !== SPRITE) found.push(path);
+  }
+  return found;
+}
 
 /* git rewrites line endings on checkout in this workspace (core.autocrlf), so a
    copy can differ only in its carriage returns and still be the same stylesheet
@@ -94,6 +112,43 @@ The export copies these files, so it has to run again with the app started:
   git add site-preview`);
 }
 
+/* ------------------------------------------------------ the icon names */
+
+/* icon() returns an empty string for a name that is not in the map, so a typo
+   is a gap on the page and an error nowhere. Every template is read, not only
+   the staged ones, so one bad name stops the next commit instead of shipping. */
+const glyphs = await read(SPRITE).then((buffer) => {
+  const map = buffer?.toString("utf8").match(/const PP_ICONS = (\[[\s\S]*?\]);/);
+  try {
+    return new Set(JSON.parse(map[1]));
+  } catch {
+    return null;
+  }
+});
+if (!glyphs) {
+  problems.push(`${SPRITE} does not list its glyphs, so the names in the templates cannot be checked.
+Rebuild it with: node tools/build-icons.mjs`);
+} else {
+  const unknown = [];
+  for (const path of await templateFiles(".")) {
+    const source = (await read(path))?.toString("utf8");
+    if (!source) continue;
+    for (const match of source.matchAll(/\bicon\(\s*(['"])([^'"\n]*)\1/g)) {
+      if (!glyphs.has(match[2])) {
+        unknown.push(`${path}:${source.slice(0, match.index).split("\n").length} calls icon('${match[2]}')`);
+      }
+    }
+  }
+  if (unknown.length) {
+    problems.push(`these templates call icon() with a name that is not in the sprite:
+  ${unknown.join("\n  ")}
+That call draws nothing, so the page shows a gap and nothing else reports it.
+Use a name that ${SPRITE} lists, or add the glyph to tools/build-icons.mjs and
+rebuild:
+  node tools/build-icons.mjs`);
+  }
+}
+
 /* ------------------------------------------------------------ the pages */
 
 const staged = stagedFiles();
@@ -119,4 +174,4 @@ if (problems.length) {
   process.exit(1);
 }
 
-console.log("[repo checks] the icon matches its SVG, and the snapshot copies match their sources.");
+console.log("[repo checks] the icon matches its SVG, the snapshot copies match their sources, and no template calls an icon the sprite does not draw.");
