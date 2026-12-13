@@ -132,13 +132,188 @@ if (!glyphs) {
   problems.push(`${SPRITE} does not list its glyphs, so the names in the templates cannot be checked.
 Rebuild it with: node tools/build-icons.mjs`);
 } else {
+  const templates = await templateFiles(".");
   const unknown = [];
-  for (const path of await templateFiles(".")) {
+
+  /* ------------------------------------------- the names kept in variables */
+
+  /* Some calls pass a variable: icon($glyph) draws the name the file put
+     there, and icon() still returns an empty string for a name that is not in
+     the map. So each such call is followed back to the strings the file can
+     give it, through the shapes this code uses:
+       $name = 'glyph';
+       $name = $map[...] ?? 'glyph';
+       $name = $map['key'];
+       $name = $other;  where $other is a value or key of a looped map
+       foreach ($rows as [$a, ..., $name]) ...  that place in every row
+     A variable that none of these explains is reported, because a name this
+     check cannot read is a blank icon it cannot rule out. */
+
+  /* The text inside the bracket that opens at `open`, with nesting. */
+  function bodyAt(source, open) {
+    const close = { "[": "]", "{": "}", "(": ")" }[source[open]];
+    if (!close) return null;
+    let depth = 0;
+    let quote = null;
+    for (let index = open; index < source.length; index += 1) {
+      const char = source[index];
+      if (quote) {
+        if (char === "\\") index += 1;
+        else if (char === quote) quote = null;
+      } else if (char === "'" || char === '"') quote = char;
+      else if (char === source[open]) depth += 1;
+      else if (char === close) {
+        depth -= 1;
+        if (depth === 0) return source.slice(open + 1, index);
+      }
+    }
+    return null;
+  }
+
+  /* The comma separated parts of a list, with brackets and quotes respected. */
+  function parts(text) {
+    const found = [];
+    let depth = 0;
+    let quote = null;
+    let start = 0;
+    for (let index = 0; index < text.length; index += 1) {
+      const char = text[index];
+      if (quote) {
+        if (char === "\\") index += 1;
+        else if (char === quote) quote = null;
+      } else if (char === "'" || char === '"') quote = char;
+      else if ("[{(".includes(char)) depth += 1;
+      else if ("]})".includes(char)) depth -= 1;
+      else if (char === "," && depth === 0) {
+        found.push(text.slice(start, index));
+        start = index + 1;
+      }
+    }
+    found.push(text.slice(start));
+    return found.map((part) => part.trim()).filter(Boolean);
+  }
+
+  /* The name inside a PHP string, or null for anything else. */
+  function literal(text) {
+    const match = /^(['"])([^'"\n]*)\1$/.exec(text.trim());
+    return match ? match[2] : null;
+  }
+
+  const lineOf = (source, index) => source.slice(0, index).split("\n").length;
+
+  /* Every array this scope gives to a variable: a `'key' => 'value'` map, or a
+     list of rows. Deeper nesting stays in the row text. */
+  function arraysIn(source) {
+    const arrays = new Map();
+    for (const match of source.matchAll(/\$(\w+)\s*=\s*\[/g)) {
+      const body = bodyAt(source, match.index + match[0].length - 1);
+      if (body === null) continue;
+      const entries = parts(body);
+      const pairs = entries.map((entry) => /^(['"])([^'"\n]*)\1\s*=>\s*(['"])([^'"\n]*)\3$/.exec(entry));
+      if (pairs.length && pairs.every(Boolean)) {
+        arrays.set(match[1], { keys: pairs.map((pair) => pair[2]), values: pairs.map((pair) => pair[4]) });
+      } else {
+        arrays.set(match[1], { rows: entries });
+      }
+    }
+    return arrays;
+  }
+
+  /* The function body around a call, so two variables with one name in two
+     functions do not take each other's names. A call outside every function
+     gets the file with the function bodies removed, and the same length, so
+     nothing inside a function can reach it. */
+  function scopeAt(source, index) {
+    let body = null;
+    const masked = [...source];
+    for (const match of source.matchAll(/function\s+\w+\s*\([^)]*\)(?:\s*:\s*[^{]*)?\{/g)) {
+      const open = match.index + match[0].length - 1;
+      const inside = bodyAt(source, open);
+      if (inside === null) continue;
+      if (index > open && index < open + 1 + inside.length && (body === null || inside.length < body.length)) {
+        body = inside;
+      }
+      for (let at = open; at <= open + inside.length; at += 1) {
+        if (masked[at] !== "\n") masked[at] = " ";
+      }
+    }
+    return body ?? masked.join("");
+  }
+
+  /* The names a variable can hold in this scope, and the ways of giving it a
+     name that the rules above do not explain. */
+  function namesIn(source, variable, arrays) {
+    const names = new Set();
+    const misses = new Set();
+    const assign = new RegExp(`\\$${variable}\\s*=\\s*(['"])([^'"\\n]*)\\1\\s*;`, "g");
+    for (const match of source.matchAll(assign)) names.add(match[2]);
+
+    const pick = new RegExp(`\\$${variable}\\s*=\\s*\\$(\\w+)\\s*\\[([^\\]\\n]*)\\](?:\\s*\\?\\?\\s*(['"])([^'"\\n]*)\\3)?\\s*;`, "g");
+    for (const match of source.matchAll(pick)) {
+      const [, mapName, index, , fallback] = match;
+      const array = arrays.get(mapName);
+      if (!array?.values) {
+        misses.add(`it is picked from $${mapName}, which this check cannot read`);
+        continue;
+      }
+      const key = literal(index);
+      if (key === null) for (const value of array.values) names.add(value);
+      else if (array.keys.includes(key)) names.add(array.values[array.keys.indexOf(key)]);
+      else if (fallback === undefined) misses.add(`it looks up '${key}' in $${mapName}, which has no such key`);
+      if (fallback !== undefined) names.add(fallback);
+    }
+
+    /* $name = $other; where $other is the key or the value of a looped map. */
+    const copy = new RegExp(`\\$${variable}\\s*=\\s*\\$(\\w+)\\s*;`, "g");
+    for (const match of source.matchAll(copy)) {
+      const other = match[1];
+      for (const loop of source.matchAll(/foreach\s*\(\s*\$(\w+)\s+as\s+(?:\$(\w+)\s*=>\s*)?\$(\w+)\s*\)/g)) {
+        const [, mapName, keyName, valueName] = loop;
+        if (valueName !== other && keyName !== other) continue;
+        const array = arrays.get(mapName);
+        const list = valueName === other ? array?.values : array?.keys;
+        if (list) for (const entry of list) names.add(entry);
+        else misses.add(`it is set from $${other}, and $${mapName} cannot be read`);
+      }
+    }
+
+    for (const match of source.matchAll(/foreach\s*\(\s*\$(\w+)\s+as\s*\[([^\]]*)\]\s*\)/g)) {
+      const [, mapName, slots] = match;
+      const place = parts(slots).indexOf(`$${variable}`);
+      if (place < 0) continue;
+      const array = arrays.get(mapName);
+      if (!array?.rows) {
+        misses.add(`it comes from place ${place + 1} of a row in $${mapName}, which this check cannot read`);
+        continue;
+      }
+      for (const row of array.rows) {
+        const open = row.indexOf("[");
+        const body = open < 0 ? null : bodyAt(row, open);
+        const value = body === null ? null : literal(parts(body)[place] ?? "");
+        if (value === null) misses.add(`it comes from place ${place + 1} of a row in $${mapName}, which is not a plain name`);
+        else names.add(value);
+      }
+    }
+
+    if (!names.size && !misses.size) misses.add("it is never given a name in this scope");
+    return { names, misses: [...misses] };
+  }
+
+  const blind = [];
+  const notDrawn = [];
+  for (const path of templates) {
     const source = (await read(path))?.toString("utf8");
     if (!source) continue;
     for (const match of source.matchAll(/\bicon\(\s*(['"])([^'"\n]*)\1/g)) {
-      if (!glyphs.has(match[2])) {
-        unknown.push(`${path}:${source.slice(0, match.index).split("\n").length} calls icon('${match[2]}')`);
+      if (!glyphs.has(match[2])) unknown.push(`${path}:${lineOf(source, match.index)} calls icon('${match[2]}')`);
+    }
+    for (const call of source.matchAll(/\bicon\(\s*\$(\w+)/g)) {
+      const line = lineOf(source, call.index);
+      const scope = scopeAt(source, call.index);
+      const { names, misses } = namesIn(scope, call[1], arraysIn(scope));
+      for (const miss of misses) blind.push(`${path}:${line} icon($${call[1]}): ${miss}`);
+      for (const name of names) {
+        if (!glyphs.has(name)) notDrawn.push(`${path}:${line} icon($${call[1]}) can get '${name}', which is not in the sprite`);
       }
     }
   }
@@ -148,6 +323,20 @@ Rebuild it with: node tools/build-icons.mjs`);
 That call draws nothing, so the page shows a gap and nothing else reports it.
 Use a name that ${SPRITE} lists, or add the glyph to tools/build-icons.mjs and
 rebuild:
+  node tools/build-icons.mjs`);
+  }
+  if (blind.length) {
+    problems.push(`the name that these calls give to icon() cannot be read:
+  ${blind.join("\n  ")}
+This check follows a plain name, a pick from a map, and a loop over a map or over rows.
+Give the variable one of those forms, or call icon('name') with the literal name, so the
+check can see it.`);
+  }
+  if (notDrawn.length) {
+    problems.push(`these templates pass a name to icon() in a variable, and the sprite does not draw it:
+  ${notDrawn.join("\n  ")}
+That call draws nothing for that name, so the page shows a gap and nothing else reports it.
+Use a name that ${SPRITE} lists, or add the glyph to tools/build-icons.mjs and rebuild:
   node tools/build-icons.mjs`);
   }
 
@@ -202,4 +391,4 @@ if (problems.length) {
   process.exit(1);
 }
 
-console.log("[repo checks] the icon matches its SVG, the snapshot copies match their sources, and no template calls an icon the sprite does not draw.");
+console.log("[repo checks] the icon matches its SVG, the snapshot copies match their sources, and no template calls an icon the sprite does not draw, by a literal name or by a variable.");
